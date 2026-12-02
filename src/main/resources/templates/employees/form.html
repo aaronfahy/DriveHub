@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employee Form | DriveHub</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" th:href="@{/vehicles}">DriveHub</a>
+  <span>Car Rental Management</span>
+</header>
+
+<div class="layout">
+
+  <aside class="sidebar">
+    <p class="menu-title">MANAGEMENT</p>
+    <a th:href="@{/categories}">Categories</a>
+    <a th:href="@{/vehicles}">Vehicles</a>
+    <a th:href="@{/customers}">Customers</a>
+    <a class="active" th:href="@{/employees}">Employees</a>
+  </aside>
+
+  <main class="content">
+
+    <div class="page-header">
+      <div>
+        <h1 th:text="${employee.id == null ? 'Add Employee' : 'Edit Employee'}"></h1>
+        <p>Enter the employee information below</p>
+      </div>
+    </div>
+
+    <section class="panel form-panel">
+
+      <div class="alert error" th:if="${error}"
+           th:text="${error}"></div>
+
+      <form method="post"
+            th:action="@{/employees/save}"
+            th:object="${employee}">
+
+        <input type="hidden" th:field="*{id}">
+
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label for="fullName">Full Name</label>
+
+            <input type="text" id="fullName"
+                   th:field="*{fullName}"
+                   placeholder="Full name"
+                   maxlength="100" required>
+
+            <small class="field-error"
+                   th:errors="*{fullName}"></small>
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email</label>
+
+            <input type="email" id="email"
+                   th:field="*{email}"
+                   placeholder="employee@example.com"
+                   maxlength="120" required>
+
+            <small class="field-error"
+                   th:errors="*{email}"></small>
+          </div>
+
+          <div class="form-group">
+            <label for="phone">Phone Number</label>
+
+            <input type="tel" id="phone"
+                   th:field="*{phone}"
+                   placeholder="Phone number"
+                   maxlength="25" required>
+
+            <small class="field-error"
+                   th:errors="*{phone}"></small>
+          </div>
+
+          <div class="form-group">
+            <label for="position">Position</label>
+
+            <input type="text" id="position"
+                   th:field="*{position}"
+                   placeholder="e.g. Rental Agent"
+                   maxlength="60" required>
+
+            <small class="field-error"
+                   th:errors="*{position}"></small>
+          </div>
+
+          <div class="form-group">
+            <label for="hireDate">Hire Date</label>
+
+            <input type="date" id="hireDate"
+                   th:field="*{hireDate}" required>
+
+            <small class="field-error"
+                   th:errors="*{hireDate}"></small>
+          </div>
+
+        </div>
+
+        <div class="actions">
+
+          <button class="btn primary" type="submit">
+            Save Employee
+          </button>
+
+          <a class="btn secondary" th:href="@{/employees}">
+            Cancel
+          </a>
+
+        </div>
+
+      </form>
+
+    </section>
+
+  </main>
+</div>
+
+</body>
+</html>

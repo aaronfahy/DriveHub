@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Form | DriveHub</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" th:href="@{/vehicles}">DriveHub</a>
+  <span>Car Rental Management</span>
+</header>
+
+<div class="layout">
+
+  <aside class="sidebar">
+    <p class="menu-title">MANAGEMENT</p>
+    <a th:href="@{/categories}">Categories</a>
+    <a th:href="@{/vehicles}">Vehicles</a>
+    <a class="active" th:href="@{/customers}">Customers</a>
+    <a th:href="@{/employees}">Employees</a>
+  </aside>
+
+  <main class="content">
+
+    <div class="page-header">
+      <div>
+        <h1 th:text="${customer.id == null ? 'Add Customer' : 'Edit Customer'}"></h1>
+        <p>Enter the customer information below</p>
+      </div>
+    </div>
+
+    <section class="panel form-panel">
+
+      <div class="alert error" th:if="${error}"
+           th:text="${error}"></div>
+
+      <form method="post"
+            th:action="@{/customers/save}"
+            th:object="${customer}">
+
+        <input type="hidden" th:field="*{id}">
+
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label for="fullName">Full Name</label>
+
+            <input type="text" id="fullName"
+                   th:field="*{fullName}"
+                   placeholder="Full name"
+                   maxlength="100" required>
+
+            <small class="field-error"
+                   th:errors="*{fullName}"></small>
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email</label>
+
+            <input type="email" id="email"
+                   th:field="*{email}"
+                   placeholder="customer@example.com"
+                   maxlength="120" required>
+
+            <small class="field-error"
+                   th:errors="*{email}"></small>
+          </div>
+
+          <div class="form-group">
+            <label for="phone">Phone Number</label>
+
+            <input type="tel" id="phone"
+                   th:field="*{phone}"
+                   placeholder="Phone number"
+                   maxlength="25" required>
+
+            <small class="field-error"
+                   th:errors="*{phone}"></small>
+          </div>
+
+          <div class="form-group">
+            <label for="drivingLicence">Driving Licence</label>
+
+            <input type="text" id="drivingLicence"
+                   th:field="*{drivingLicence}"
+                   placeholder="Licence number"
+                   maxlength="40" required>
+
+            <small class="field-error"
+                   th:errors="*{drivingLicence}"></small>
+          </div>
+
+          <div class="form-group">
+            <label for="licenceExpiryDate">Licence Expiry Date</label>
+
+            <input type="date" id="licenceExpiryDate"
+                   th:field="*{licenceExpiryDate}"
+                   required>
+
+            <small class="field-error"
+                   th:errors="*{licenceExpiryDate}"></small>
+          </div>
+
+        </div>
+
+        <div class="form-group">
+          <label for="address">Address</label>
+
+          <textarea id="address"
+                    th:field="*{address}"
+                    placeholder="Customer address"
+                    maxlength="255" rows="3"></textarea>
+
+          <small class="field-error"
+                 th:errors="*{address}"></small>
+        </div>
+
+        <div class="actions">
+
+          <button class="btn primary" type="submit">
+            Save Customer
+          </button>
+
+          <a class="btn secondary" th:href="@{/customers}">
+            Cancel
+          </a>
+
+        </div>
+
+      </form>
+
+    </section>
+
+  </main>
+</div>
+
+</body>
+</html>

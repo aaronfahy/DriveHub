@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customers | DriveHub</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" th:href="@{/vehicles}">DriveHub</a>
+  <span>Car Rental Management</span>
+</header>
+
+<div class="layout">
+
+  <aside class="sidebar">
+    <p class="menu-title">MANAGEMENT</p>
+    <a th:href="@{/categories}">Categories</a>
+    <a th:href="@{/vehicles}">Vehicles</a>
+    <a class="active" th:href="@{/customers}">Customers</a>
+    <a th:href="@{/employees}">Employees</a>
+  </aside>
+
+  <main class="content">
+
+    <div class="page-header">
+      <div>
+        <h1>Customers</h1>
+        <p>Manage your registered customers</p>
+      </div>
+
+      <a class="btn primary" th:href="@{/customers/new}">
+        + Add Customer
+      </a>
+    </div>
+
+    <div class="alert success" th:if="${success}"
+         th:text="${success}"></div>
+
+    <div class="alert error" th:if="${error}"
+         th:text="${error}"></div>
+
+    <section class="panel">
+
+      <h2>Registered Customers</h2>
+
+      <div class="table-wrapper">
+
+        <table>
+          <thead>
+          <tr>
+            <th>Full Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Driving Licence</th>
+            <th>Licence Expiry</th>
+            <th>Actions</th>
+          </tr>
+          </thead>
+
+          <tbody>
+
+          <tr th:each="customer : ${customers}">
+
+            <td th:text="${customer.fullName}"></td>
+            <td th:text="${customer.email}"></td>
+            <td th:text="${customer.phone}"></td>
+            <td th:text="${customer.drivingLicence}"></td>
+            <td th:text="${customer.licenceExpiryDate}"></td>
+
+            <td>
+              <div class="actions">
+
+                <a class="btn secondary"
+                   th:href="@{/customers/edit/{id}(id=${customer.id})}">
+                  Edit
+                </a>
+
+                <form method="post"
+                      th:action="@{/customers/delete/{id}(id=${customer.id})}"
+                      onsubmit="return confirm('Delete this customer?')">
+
+                  <button class="btn danger" type="submit">
+                    Delete
+                  </button>
+
+                </form>
+
+              </div>
+            </td>
+
+          </tr>
+
+          <tr th:if="${#lists.isEmpty(customers)}">
+            <td colspan="6" class="empty">
+              No customers registered
+            </td>
+          </tr>
+
+          </tbody>
+        </table>
+
+      </div>
+
+    </section>
+
+  </main>
+</div>
+
+</body>
+</html>

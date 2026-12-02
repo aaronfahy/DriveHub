@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employees | DriveHub</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" th:href="@{/vehicles}">DriveHub</a>
+  <span>Car Rental Management</span>
+</header>
+
+<div class="layout">
+
+  <aside class="sidebar">
+    <p class="menu-title">MANAGEMENT</p>
+    <a th:href="@{/categories}">Categories</a>
+    <a th:href="@{/vehicles}">Vehicles</a>
+    <a th:href="@{/customers}">Customers</a>
+    <a class="active" th:href="@{/employees}">Employees</a>
+  </aside>
+
+  <main class="content">
+
+    <div class="page-header">
+      <div>
+        <h1>Employees</h1>
+        <p>Manage your rental team</p>
+      </div>
+
+      <a class="btn primary" th:href="@{/employees/new}">
+        + Add Employee
+      </a>
+    </div>
+
+    <div class="alert success" th:if="${success}"
+         th:text="${success}"></div>
+
+    <div class="alert error" th:if="${error}"
+         th:text="${error}"></div>
+
+    <section class="panel">
+
+      <h2>Registered Employees</h2>
+
+      <div class="table-wrapper">
+
+        <table>
+          <thead>
+          <tr>
+            <th>Full Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Position</th>
+            <th>Hire Date</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+          </thead>
+
+          <tbody>
+
+          <tr th:each="employee : ${employees}">
+
+            <td th:text="${employee.fullName}"></td>
+            <td th:text="${employee.email}"></td>
+            <td th:text="${employee.phone}"></td>
+            <td th:text="${employee.position}"></td>
+            <td th:text="${employee.hireDate}"></td>
+
+            <td>
+                            <span class="status"
+                                  th:classappend="${employee.active ? 'active' : 'inactive'}"
+                                  th:text="${employee.active ? 'ACTIVE' : 'INACTIVE'}">
+                            </span>
+            </td>
+
+            <td>
+              <div class="actions">
+
+                <a class="btn secondary"
+                   th:href="@{/employees/edit/{id}(id=${employee.id})}">
+                  Edit
+                </a>
+
+                <!-- Displays the action matching the employment status -->
+                <form method="post"
+                      th:if="${employee.active}"
+                      th:action="@{/employees/deactivate/{id}(id=${employee.id})}"
+                      onsubmit="return confirm('Deactivate this employee?')">
+
+                  <button class="btn danger" type="submit">
+                    Deactivate
+                  </button>
+
+                </form>
+
+                <form method="post"
+                      th:unless="${employee.active}"
+                      th:action="@{/employees/activate/{id}(id=${employee.id})}">
+
+                  <button class="btn primary" type="submit">
+                    Activate
+                  </button>
+
+                </form>
+
+              </div>
+            </td>
+
+          </tr>
+
+          <tr th:if="${#lists.isEmpty(employees)}">
+            <td colspan="7" class="empty">
+              No employees registered
+            </td>
+          </tr>
+
+          </tbody>
+        </table>
+
+      </div>
+
+    </section>
+
+  </main>
+</div>
+
+</body>
+</html>
