@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Categories | DriveHub</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header class="topbar">
+    <a class="brand" th:href="@{/categories}">DriveHub</a>
+    <span>Car Rental Management</span>
+</header>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <p class="menu-title">MANAGEMENT</p>
+        <a class="active" th:href="@{/categories}">Categories</a>
+    </aside>
+
+    <main class="content">
+
+        <div class="page-header">
+            <div>
+                <h1>Vehicle Categories</h1>
+                <p>Organise and manage your vehicle fleet</p>
+            </div>
+
+            <a class="btn primary" th:href="@{/categories/new}">
+                + Add Category
+            </a>
+        </div>
+
+        <!-- Displays feedback after database operations -->
+        <div class="alert success" th:if="${success}"
+             th:text="${success}"></div>
+
+        <div class="alert error" th:if="${error}"
+             th:text="${error}"></div>
+
+        <section class="panel">
+
+            <h2>Registered Categories</h2>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Category</th>
+                        <th>Description</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+
+                    <tr th:each="category : ${categories}">
+                        <td th:text="${category.id}"></td>
+                        <td th:text="${category.name}"></td>
+                        <td th:text="${category.description}"></td>
+
+                        <td>
+                            <div class="actions">
+
+                                <a class="btn secondary"
+                                   th:href="@{/categories/edit/{id}(id=${category.id})}">
+                                    Edit
+                                </a>
+
+                                <form method="post"
+                                      th:action="@{/categories/delete/{id}(id=${category.id})}"
+                                      onsubmit="return confirm('Delete this category?')">
+
+                                    <button class="btn danger" type="submit">
+                                        Delete
+                                    </button>
+
+                                </form>
+
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Shows a message when no categories exist -->
+                    <tr th:if="${#lists.isEmpty(categories)}">
+                        <td colspan="4" class="empty">
+                            No categories registered yet
+                        </td>
+                    </tr>
+
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+    </main>
+</div>
+
+</body>
+</html>
