@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rentals | DriveHub</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" th:href="@{/vehicles}">DriveHub</a>
+  <span>Car Rental Management</span>
+</header>
+
+<div class="layout">
+
+  <aside class="sidebar">
+    <p class="menu-title">MANAGEMENT</p>
+    <a th:href="@{/categories}">Categories</a>
+    <a th:href="@{/vehicles}">Vehicles</a>
+    <a th:href="@{/customers}">Customers</a>
+    <a th:href="@{/employees}">Employees</a>
+    <a class="active" th:href="@{/rentals}">Rentals</a>
+  </aside>
+
+  <main class="content">
+
+    <div class="page-header">
+      <div>
+        <h1>Rental Management</h1>
+        <p>Manage reservations, collections and returns</p>
+      </div>
+
+      <a class="btn primary" th:href="@{/rentals/new}">
+        + New Reservation
+      </a>
+    </div>
+
+    <div class="alert success" th:if="${success}"
+         th:text="${success}"></div>
+
+    <div class="alert error" th:if="${error}"
+         th:text="${error}"></div>
+
+    <section class="panel">
+
+      <h2>Reservations</h2>
+
+      <div class="table-wrapper">
+
+        <table>
+          <thead>
+          <tr>
+            <th>ID</th>
+            <th>Customer</th>
+            <th>Vehicle</th>
+            <th>Start Date</th>
+            <th>End Date</th>
+            <th>Total Price</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+          </thead>
+
+          <tbody>
+
+          <tr th:each="rental : ${rentals}">
+
+            <td th:text="${rental.id}"></td>
+
+            <td th:text="${rental.customer.fullName}"></td>
+
+            <td th:text="${rental.vehicle.brand + ' ' + rental.vehicle.model}"></td>
+
+            <td th:text="${rental.startDate}"></td>
+
+            <td th:text="${rental.endDate}"></td>
+
+            <td th:text="${'€' + #numbers.formatDecimal(rental.totalPrice, 1, 2)}"></td>
+
+            <td>
+                            <span class="status"
+                                  th:classappend="${#strings.toLowerCase(rental.status)}"
+                                  th:text="${rental.status}">
+                            </span>
+            </td>
+
+            <td>
+
+              <div class="actions">
+
+                <!-- Displays available actions based on rental status -->
+
+                <form method="post"
+                      th:if="${rental.status == 'PENDING'}"
+                      th:action="@{/rentals/confirm/{id}(id=${rental.id})}">
+
+                  <button class="btn primary" type="submit">
+                    Confirm
+                  </button>
+
+                </form>
+
+                <form method="post"
+                      th:if="${rental.status == 'PENDING'}"
+                      th:action="@{/rentals/reject/{id}(id=${rental.id})}"
+                      onsubmit="return confirm('Reject this reservation?')">
+
+                  <button class="btn danger" type="submit">
+                    Reject
+                  </button>
+
+                </form>
+
+                <form method="post"
+                      th:if="${rental.status == 'PENDING' or rental.status == 'CONFIRMED'}"
+                      th:action="@{/rentals/cancel/{id}(id=${rental.id})}"
+                      onsubmit="return confirm('Cancel this reservation?')">
+
+                  <button class="btn secondary" type="submit">
+                    Cancel
+                  </button>
+
+                </form>
+
+              </div>
+
+              <!-- Collection form for confirmed reservations -->
+
+              <form class="rental-action-form"
+                    method="post"
+                    th:if="${rental.status == 'CONFIRMED'}"
+                    th:action="@{/rentals/pickup/{id}(id=${rental.id})}">
+
+                <select name="employeeId"
+                        aria-label="Responsible employee"
+                        required>
+
+                  <option value="">Select employee</option>
+
+                  <option th:each="employee : ${employees}"
+                          th:value="${employee.id}"
+                          th:text="${employee.fullName}">
+                  </option>
+
+                </select>
+
+                <label>Pickup Mileage (km)</label>
+
+                <input type="number"
+                       name="pickupMileage"
+                       aria-label="Pickup mileage"
+                       th:min="${rental.vehicle.mileage}"
+                       th:value="${rental.vehicle.mileage}"
+                       required>
+
+                <button class="btn primary" type="submit">
+                  Pick Up
+                </button>
+
+              </form>
+
+              <!-- Return form for active rentals -->
+
+              <form class="rental-action-form"
+                    method="post"
+                    th:if="${rental.status == 'ACTIVE'}"
+                    th:action="@{/rentals/return/{id}(id=${rental.id})}">
+
+                <label>Return Mileage (km)</label>
+
+                <input type="number"
+                       name="returnMileage"
+                       aria-label="Return mileage"
+                       th:min="${rental.vehicle.mileage}"
+                       th:value="${rental.vehicle.mileage}"
+                       required>
+
+                <button class="btn primary" type="submit">
+                  Return Vehicle
+                </button>
+
+              </form>
+
+              <!-- Preserves collection and return details in the rental history -->
+
+              <div class="rental-details"
+                   th:if="${rental.status == 'ACTIVE' or rental.status == 'COMPLETED'}">
+
+                <p th:if="${rental.employee != null}">
+                  Employee:
+                  <strong th:text="${rental.employee.fullName}"></strong>
+                </p>
+
+                <p th:if="${rental.pickupMileage != null}">
+                  Pickup:
+                  <strong th:text="${rental.pickupMileage + ' km'}"></strong>
+                </p>
+
+                <p th:if="${rental.returnMileage != null}">
+                  Return:
+                  <strong th:text="${rental.returnMileage + ' km'}"></strong>
+                </p>
+
+                <p th:if="${rental.pickupMileage != null and rental.returnMileage != null}">
+                  Distance:
+                  <strong th:text="${(rental.returnMileage - rental.pickupMileage) + ' km'}"></strong>
+                </p>
+
+              </div>
+
+            </td>
+
+          </tr>
+
+          <tr th:if="${#lists.isEmpty(rentals)}">
+            <td colspan="8" class="empty">
+              No reservations found
+            </td>
+          </tr>
+
+          </tbody>
+        </table>
+
+      </div>
+
+    </section>
+
+  </main>
+</div>
+
+</body>
+</html>

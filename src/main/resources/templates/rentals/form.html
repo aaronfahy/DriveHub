@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>New Reservation | DriveHub</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" th:href="@{/vehicles}">DriveHub</a>
+  <span>Car Rental Management</span>
+</header>
+
+<div class="layout">
+
+  <aside class="sidebar">
+    <p class="menu-title">MANAGEMENT</p>
+    <a th:href="@{/categories}">Categories</a>
+    <a th:href="@{/vehicles}">Vehicles</a>
+    <a th:href="@{/customers}">Customers</a>
+    <a th:href="@{/employees}">Employees</a>
+    <a class="active" th:href="@{/rentals}">Rentals</a>
+  </aside>
+
+  <main class="content">
+
+    <div class="page-header">
+      <div>
+        <h1>New Reservation</h1>
+        <p>Select a customer, vehicle and rental period</p>
+      </div>
+    </div>
+
+    <section class="panel form-panel">
+
+      <div class="alert error" th:if="${error}"
+           th:text="${error}"></div>
+
+      <form method="post" th:action="@{/rentals/save}">
+
+        <div class="form-group">
+          <label for="customerId">Customer</label>
+
+          <select id="customerId" name="customerId" required>
+
+            <option value="">Select customer</option>
+
+            <option th:each="customer : ${customers}"
+                    th:value="${customer.id}"
+                    th:text="${customer.fullName}"
+                    th:selected="${customer.id == customerId}">
+            </option>
+
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="vehicleId">Vehicle</label>
+
+          <select id="vehicleId" name="vehicleId" required>
+
+            <option value="">Select vehicle</option>
+
+            <option th:each="vehicle : ${vehicles}"
+                    th:value="${vehicle.id}"
+                    th:data-rate="${vehicle.dailyRate}"
+                    th:text="${vehicle.brand + ' ' + vehicle.model + ' - €' + vehicle.dailyRate + '/day'}"
+                    th:selected="${vehicle.id == vehicleId}">
+            </option>
+
+          </select>
+        </div>
+
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label for="startDate">Start Date</label>
+
+            <input type="date" id="startDate"
+                   name="startDate"
+                   th:min="${today}"
+                   th:value="${startDate}" required>
+          </div>
+
+          <div class="form-group">
+            <label for="endDate">End Date</label>
+
+            <input type="date" id="endDate"
+                   name="endDate"
+                   th:min="${today}"
+                   th:value="${endDate}" required>
+          </div>
+
+        </div>
+
+        <div class="price-summary">
+
+          <h2>Rental Summary</h2>
+
+          <div class="summary-row">
+            <span>Daily Rate</span>
+            <strong id="dailyRate">€0.00</strong>
+          </div>
+
+          <div class="summary-row">
+            <span>Rental Duration</span>
+            <strong id="rentalDays">0 days</strong>
+          </div>
+
+          <div class="summary-row total">
+            <span>Estimated Total</span>
+            <strong id="totalPrice">€0.00</strong>
+          </div>
+
+        </div>
+
+        <div class="actions">
+
+          <button class="btn primary" type="submit">
+            Create Reservation
+          </button>
+
+          <a class="btn secondary" th:href="@{/rentals}">
+            Cancel
+          </a>
+
+        </div>
+
+      </form>
+
+    </section>
+
+  </main>
+</div>
+
+<script>
+
+  const vehicleSelect = document.getElementById('vehicleId');
+  const startDate = document.getElementById('startDate');
+  const endDate = document.getElementById('endDate');
+
+  function calculatePrice() {
+
+    const selectedVehicle =
+            vehicleSelect.options[vehicleSelect.selectedIndex];
+
+    const rate = Number(selectedVehicle.dataset.rate || 0);
+
+    let days = 0;
+
+    // Calculates the rental duration from the selected dates
+    if (startDate.value && endDate.value) {
+
+      const start = new Date(startDate.value);
+      const end = new Date(endDate.value);
+
+      days = Math.max(0, (end - start) / 86400000);
+    }
+
+    // Displays an estimate while the backend calculates the final price
+    document.getElementById('dailyRate').textContent =
+            '€' + rate.toFixed(2);
+
+    document.getElementById('rentalDays').textContent =
+            days + ' days';
+
+    document.getElementById('totalPrice').textContent =
+            '€' + (rate * days).toFixed(2);
+  }
+
+  vehicleSelect.addEventListener('change', calculatePrice);
+  startDate.addEventListener('change', calculatePrice);
+  endDate.addEventListener('change', calculatePrice);
+
+  calculatePrice();
+
+</script>
+
+</body>
+</html>
