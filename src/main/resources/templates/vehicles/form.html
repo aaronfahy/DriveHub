@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vehicle Form | DriveHub</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header class="topbar">
+    <a class="brand" th:href="@{/vehicles}">DriveHub</a>
+    <span>Car Rental Management</span>
+</header>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <p class="menu-title">MANAGEMENT</p>
+        <a th:href="@{/categories}">Categories</a>
+        <a class="active" th:href="@{/vehicles}">Vehicles</a>
+    </aside>
+
+    <main class="content">
+
+        <div class="page-header">
+            <div>
+                <h1 th:text="${vehicle.id == null ? 'Add Vehicle' : 'Edit Vehicle'}"></h1>
+                <p>Enter the vehicle information below</p>
+            </div>
+        </div>
+
+        <section class="panel form-panel">
+
+            <div class="alert error" th:if="${error}"
+                 th:text="${error}"></div>
+
+            <form method="post"
+                  th:action="@{/vehicles/save}"
+                  th:object="${vehicle}">
+
+                <input type="hidden" th:field="*{id}">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="brand">Brand</label>
+                        <input type="text" id="brand"
+                               th:field="*{brand}"
+                               placeholder="e.g. BMW"
+                               maxlength="60" required>
+                        <small class="field-error"
+                               th:errors="*{brand}"></small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="model">Model</label>
+                        <input type="text" id="model"
+                               th:field="*{model}"
+                               placeholder="e.g. 3 Series"
+                               maxlength="60" required>
+                        <small class="field-error"
+                               th:errors="*{model}"></small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="registrationNumber">
+                            Registration Number
+                        </label>
+                        <input type="text" id="registrationNumber"
+                               th:field="*{registrationNumber}"
+                               placeholder="e.g. 251-D-1001"
+                               maxlength="20" required>
+                        <small class="field-error"
+                               th:errors="*{registrationNumber}"></small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="year">Manufacturing Year</label>
+                        <input type="number" id="year"
+                               th:field="*{year}"
+                               min="1900" required>
+                        <small class="field-error"
+                               th:errors="*{year}"></small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="mileage">Mileage (km)</label>
+                        <input type="number" id="mileage"
+                               th:field="*{mileage}"
+                               min="0" required>
+                        <small class="field-error"
+                               th:errors="*{mileage}"></small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="dailyRate">Daily Rate (€)</label>
+                        <input type="number" id="dailyRate"
+                               th:field="*{dailyRate}"
+                               min="0.01" step="0.01" required>
+                        <small class="field-error"
+                               th:errors="*{dailyRate}"></small>
+                    </div>
+
+                    <!-- Loads categories from the database -->
+                    <div class="form-group">
+                        <label for="category">Category</label>
+
+                        <select id="category"
+                                th:field="*{category}"
+                                required>
+
+                            <option value="">Select category</option>
+
+                            <option th:each="category : ${categories}"
+                                    th:value="${category.id}"
+                                    th:text="${category.name}">
+                            </option>
+
+                        </select>
+
+                        <small class="field-error"
+                               th:errors="*{category}"></small>
+                    </div>
+
+                    <!-- Rental status is controlled by the rental workflow -->
+                    <div class="form-group">
+                        <label for="status">Status</label>
+
+                        <select id="status"
+                                th:field="*{status}" required>
+
+                            <option value="AVAILABLE">Available</option>
+                            <option value="MAINTENANCE">Maintenance</option>
+
+                        </select>
+
+                        <small class="field-error"
+                               th:errors="*{status}"></small>
+                    </div>
+
+                </div>
+
+                <div class="actions">
+
+                    <button class="btn primary" type="submit">
+                        Save Vehicle
+                    </button>
+
+                    <a class="btn secondary" th:href="@{/vehicles}">
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+</div>
+
+</body>
+</html>

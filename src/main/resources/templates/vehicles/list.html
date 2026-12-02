@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vehicles | DriveHub</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" th:href="@{/vehicles}">DriveHub</a>
+  <span>Car Rental Management</span>
+</header>
+
+<div class="layout">
+
+  <aside class="sidebar">
+    <p class="menu-title">MANAGEMENT</p>
+    <a th:href="@{/categories}">Categories</a>
+    <a class="active" th:href="@{/vehicles}">Vehicles</a>
+  </aside>
+
+  <main class="content">
+
+    <div class="page-header">
+      <div>
+        <h1>Vehicle Fleet</h1>
+        <p>Manage your rental vehicles</p>
+      </div>
+
+      <a class="btn primary" th:href="@{/vehicles/new}">
+        + Add Vehicle
+      </a>
+    </div>
+
+    <div class="alert success" th:if="${success}"
+         th:text="${success}"></div>
+
+    <div class="alert error" th:if="${error}"
+         th:text="${error}"></div>
+
+    <!-- Filters vehicles by category and availability -->
+    <section class="panel filter-panel">
+
+      <form method="get" th:action="@{/vehicles}"
+            class="filter-form">
+
+        <select name="categoryId">
+          <option value="">All categories</option>
+
+          <option th:each="category : ${categories}"
+                  th:value="${category.id}"
+                  th:text="${category.name}"
+                  th:selected="${category.id == selectedCategory}">
+          </option>
+        </select>
+
+        <select name="status">
+          <option value="">All statuses</option>
+          <option value="AVAILABLE"
+                  th:selected="${selectedStatus == 'AVAILABLE'}">
+            Available
+          </option>
+          <option value="RENTED"
+                  th:selected="${selectedStatus == 'RENTED'}">
+            Rented
+          </option>
+          <option value="MAINTENANCE"
+                  th:selected="${selectedStatus == 'MAINTENANCE'}">
+            Maintenance
+          </option>
+        </select>
+
+        <button class="btn primary" type="submit">
+          Filter
+        </button>
+
+        <a class="btn secondary" th:href="@{/vehicles}">
+          Reset
+        </a>
+
+      </form>
+
+    </section>
+
+    <section class="panel">
+
+      <h2>Registered Vehicles</h2>
+
+      <div class="table-wrapper">
+
+        <table>
+          <thead>
+          <tr>
+            <th>Vehicle</th>
+            <th>Registration</th>
+            <th>Category</th>
+            <th>Year</th>
+            <th>Mileage</th>
+            <th>Daily Rate</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+          </thead>
+
+          <tbody>
+
+          <tr th:each="vehicle : ${vehicles}">
+
+            <td th:text="${vehicle.brand + ' ' + vehicle.model}"></td>
+
+            <td th:text="${vehicle.registrationNumber}"></td>
+
+            <td th:text="${vehicle.category.name}"></td>
+
+            <td th:text="${vehicle.year}"></td>
+
+            <td th:text="${vehicle.mileage + ' km'}"></td>
+
+            <td th:text="${'€' + #numbers.formatDecimal(vehicle.dailyRate, 1, 2)}"></td>
+
+            <td>
+                            <span class="status"
+                                  th:classappend="${#strings.toLowerCase(vehicle.status)}"
+                                  th:text="${vehicle.status}">
+                            </span>
+            </td>
+
+            <td>
+              <div class="actions">
+
+                <a class="btn secondary"
+                   th:if="${vehicle.status != 'RENTED'}"
+                   th:href="@{/vehicles/edit/{id}(id=${vehicle.id})}">
+                  Edit
+                </a>
+
+                <form method="post"
+                      th:if="${vehicle.status != 'RENTED'}"
+                      th:action="@{/vehicles/delete/{id}(id=${vehicle.id})}"
+                      onsubmit="return confirm('Delete this vehicle?')">
+
+                  <button class="btn danger" type="submit">
+                    Delete
+                  </button>
+
+                </form>
+
+              </div>
+            </td>
+
+          </tr>
+
+          <tr th:if="${#lists.isEmpty(vehicles)}">
+            <td colspan="8" class="empty">
+              No vehicles found
+            </td>
+          </tr>
+
+          </tbody>
+        </table>
+
+      </div>
+
+    </section>
+
+  </main>
+</div>
+
+</body>
+</html>
