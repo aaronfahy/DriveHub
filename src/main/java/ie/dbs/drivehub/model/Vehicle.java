@@ -51,6 +51,11 @@ public class Vehicle {
     @Column(nullable = false, length = 20)
     private String status = "AVAILABLE";
 
+    // Stores the path to the vehicle image
+    @Size(max = 255)
+    @Column(length = 255)
+    private String imageUrl;
+
     // Multiple vehicles can belong to the same category
     @NotNull(message = "Category is required")
     @ManyToOne
@@ -122,6 +127,14 @@ public class Vehicle {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
     }
 
     public Category getCategory() {

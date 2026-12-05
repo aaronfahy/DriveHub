@@ -126,6 +126,7 @@
                     </div>
 
                     <!-- Loads categories from the database -->
+
                     <div class="form-group">
                         <label for="category">Category</label>
 
@@ -147,6 +148,7 @@
                     </div>
 
                     <!-- Rental status is controlled by the rental workflow -->
+
                     <div class="form-group">
                         <label for="status">Status</label>
 
@@ -160,6 +162,63 @@
 
                         <small class="field-error"
                                th:errors="*{status}"></small>
+                    </div>
+
+                </div>
+
+                <!-- Allows the administrator to select a vehicle image -->
+
+                <div class="form-group">
+
+                    <label for="imageUrl">Vehicle Image</label>
+
+                    <select id="imageUrl" th:field="*{imageUrl}">
+
+                        <option value="">No image</option>
+
+                        <option value="/images/vehicles/golf.jpg">
+                            Volkswagen Golf
+                        </option>
+
+                        <option value="/images/vehicles/bmw.jpg">
+                            BMW 3 Series
+                        </option>
+
+                        <option value="/images/vehicles/range-rover.jpg">
+                            Range Rover Evoque
+                        </option>
+
+                        <option value="/images/vehicles/porsche.jpg">
+                            Porsche 911
+                        </option>
+
+                        <option value="/images/vehicles/tesla.jpg">
+                            Tesla Model 3
+                        </option>
+
+                        <option value="/images/vehicles/mercedes.jpg">
+                            Mercedes-Benz V-Class
+                        </option>
+
+                    </select>
+
+                    <small class="field-error"
+                           th:errors="*{imageUrl}"></small>
+
+                </div>
+
+                <!-- Displays a preview of the selected image -->
+
+                <div class="vehicle-image-container booking-image">
+
+                    <img id="imagePreview"
+                         class="vehicle-image"
+                         alt="Vehicle image preview"
+                         hidden>
+
+                    <div id="imagePlaceholder"
+                         class="vehicle-image-placeholder">
+                        No image selected
                     </div>
 
                 </div>
@@ -182,6 +241,38 @@
 
     </main>
 </div>
+
+<script>
+
+    const imageSelect = document.getElementById("imageUrl");
+    const imagePreview = document.getElementById("imagePreview");
+    const imagePlaceholder = document.getElementById("imagePlaceholder");
+
+    // Updates the preview when a different image is selected
+    function updateImagePreview() {
+
+        const selectedImage = imageSelect.value;
+
+        if (selectedImage) {
+
+            imagePreview.src = selectedImage;
+            imagePreview.style.display = "block";
+            imagePlaceholder.style.display = "none";
+
+        } else {
+
+            imagePreview.removeAttribute("src");
+            imagePreview.style.display = "none";
+            imagePlaceholder.style.display = "flex";
+
+        }
+    }
+
+    imageSelect.addEventListener("change", updateImagePreview);
+
+    updateImagePreview();
+
+</script>
 
 </body>
 </html>

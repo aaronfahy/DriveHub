@@ -122,6 +122,23 @@
 
         </div>
 
+        <!-- Displays the vehicle image when available -->
+
+        <div class="vehicle-image-container">
+
+          <img class="vehicle-image"
+               th:if="${!#strings.isEmpty(vehicle.imageUrl)}"
+               th:src="${vehicle.imageUrl}"
+               th:alt="${vehicle.brand + ' ' + vehicle.model}"
+               loading="lazy">
+
+          <div class="vehicle-image-placeholder"
+               th:if="${#strings.isEmpty(vehicle.imageUrl)}">
+            Image not available
+          </div>
+
+        </div>
+
         <h2 th:text="${vehicle.brand + ' ' + vehicle.model}">
         </h2>
 

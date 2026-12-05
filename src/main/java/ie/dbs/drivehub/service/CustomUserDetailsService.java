@@ -13,21 +13,23 @@ public class CustomUserDetailsService implements UserDetailsService {
     private final UserRepository userRepository;
 
     public CustomUserDetailsService(UserRepository userRepository) {
+
         this.userRepository = userRepository;
     }
 
+    // Loads the account using its registered email address
     @Override
     public UserDetails loadUserByUsername(String email)
             throws UsernameNotFoundException {
 
-        // Retrieves the account using its registered email
-        User user = userRepository.findByEmailIgnoreCase(email.trim())
+        User user = userRepository
+                .findByEmailIgnoreCase(email.trim())
                 .orElseThrow(() ->
                         new UsernameNotFoundException("User not found"));
 
         boolean enabled = user.isEnabled();
 
-        // Prevents inactive employees from signing in
+        // Prevents inactive employees from accessing the system
         if ("EMPLOYEE".equals(user.getRole())) {
 
             enabled = enabled
@@ -35,7 +37,14 @@ public class CustomUserDetailsService implements UserDetailsService {
                     && user.getEmployee().isActive();
         }
 
-        // Converts the stored account into a Spring Security user
+        // Requires customer accounts to have a valid customer profile
+        if ("CUSTOMER".equals(user.getRole())) {
+
+            enabled = enabled
+                    && user.getCustomer() != null;
+        }
+
+        // Builds the authenticated user with the assigned role
         return org.springframework.security.core.userdetails.User
                 .withUsername(user.getEmail())
                 .password(user.getPassword())

@@ -862,3 +862,59 @@ textarea {
     }
 
 }
+
+/* Vehicle catalogue images */
+
+.vehicle-image-container {
+    width: 100%;
+    height: 190px;
+    background: #f8fafc;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+.vehicle-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.vehicle-image-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.vehicle-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.vehicle-card-footer {
+    margin-top: auto;
+}
+
+@media (max-width: 480px) {
+    .vehicle-image-container {
+        height: 160px;
+    }
+}
+
+/* Reservation vehicle image */
+
+.booking-image {
+    height: 260px;
+    margin-bottom: 25px;
+}
+
+@media (max-width: 480px) {
+    .booking-image {
+        height: 190px;
+    }
+}

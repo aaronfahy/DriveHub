@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import java.time.Year;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 @Service
 public class VehicleService {
@@ -16,6 +17,16 @@ public class VehicleService {
     private final VehicleRepository vehicleRepository;
     private final CategoryRepository categoryRepository;
     private final RentalRepository rentalRepository;
+
+    // Defines the permitted vehicle images
+    private static final Set<String> ALLOWED_IMAGES = Set.of(
+            "/images/vehicles/golf.jpg",
+            "/images/vehicles/bmw.jpg",
+            "/images/vehicles/range-rover.jpg",
+            "/images/vehicles/porsche.jpg",
+            "/images/vehicles/tesla.jpg",
+            "/images/vehicles/mercedes.jpg"
+    );
 
     public VehicleService(VehicleRepository vehicleRepository,
                           CategoryRepository categoryRepository,
@@ -83,6 +94,25 @@ public class VehicleService {
                 .findById(vehicle.getCategory().getId())
                 .orElseThrow(() ->
                         new IllegalArgumentException("Category not found")));
+
+        // Validates the selected vehicle image
+        String imageUrl = vehicle.getImageUrl();
+
+        if (imageUrl == null || imageUrl.isBlank()) {
+
+            vehicle.setImageUrl(null);
+
+        } else {
+
+            imageUrl = imageUrl.trim();
+
+            if (!ALLOWED_IMAGES.contains(imageUrl)) {
+                throw new IllegalArgumentException(
+                        "Invalid vehicle image");
+            }
+
+            vehicle.setImageUrl(imageUrl);
+        }
 
         if (vehicle.getId() != null) {
 

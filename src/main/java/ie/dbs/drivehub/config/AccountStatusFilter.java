@@ -19,6 +19,7 @@ public class AccountStatusFilter extends OncePerRequestFilter {
     private final UserRepository userRepository;
 
     public AccountStatusFilter(UserRepository userRepository) {
+
         this.userRepository = userRepository;
     }
 
@@ -32,6 +33,7 @@ public class AccountStatusFilter extends OncePerRequestFilter {
         Authentication authentication =
                 SecurityContextHolder.getContext().getAuthentication();
 
+        // Checks the current status of authenticated accounts
         if (authentication != null
                 && authentication.isAuthenticated()
                 && !(authentication instanceof AnonymousAuthenticationToken)) {
@@ -42,14 +44,20 @@ public class AccountStatusFilter extends OncePerRequestFilter {
 
             boolean valid = user != null && user.isEnabled();
 
-            // Checks whether the employee is still active
+            // Checks whether the employee remains active
             if (valid && "EMPLOYEE".equals(user.getRole())) {
 
                 valid = user.getEmployee() != null
                         && user.getEmployee().isActive();
             }
 
-            // Terminates sessions belonging to disabled accounts
+            // Checks whether the customer profile remains linked
+            if (valid && "CUSTOMER".equals(user.getRole())) {
+
+                valid = user.getCustomer() != null;
+            }
+
+            // Terminates sessions belonging to invalid accounts
             if (!valid) {
 
                 new SecurityContextLogoutHandler()
