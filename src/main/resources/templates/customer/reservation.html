@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book Vehicle | DriveHub</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header class="topbar">
+
+  <a class="brand" th:href="@{/}">DriveHub</a>
+
+  <div class="user-menu">
+
+    <div class="user-info">
+      <strong th:text="${loggedUser}"></strong>
+      <span>Customer</span>
+    </div>
+
+    <form th:action="@{/logout}" method="post">
+      <button type="submit" class="logout-button">
+        Logout
+      </button>
+    </form>
+
+  </div>
+
+</header>
+
+<div class="layout">
+
+  <aside class="sidebar">
+
+    <p class="menu-title">CUSTOMER PORTAL</p>
+
+    <a class="active"
+       th:href="@{/customer/vehicles}">
+      Browse Vehicles
+    </a>
+
+    <a th:href="@{/customer/reservations}">
+      My Reservations
+    </a>
+
+  </aside>
+
+  <main class="content">
+
+    <div class="page-header">
+      <div>
+        <h1>Book Your Vehicle</h1>
+        <p>Select your rental dates and review the price</p>
+      </div>
+    </div>
+
+    <div class="alert error"
+         th:if="${error}"
+         th:text="${error}">
+    </div>
+
+    <section class="panel form-panel">
+
+      <!-- Displays the selected vehicle -->
+
+      <h2 th:text="${vehicle.brand + ' ' + vehicle.model}">
+      </h2>
+
+      <div class="vehicle-specs">
+
+        <p>
+          Category:
+          <strong th:text="${vehicle.category.name}"></strong>
+        </p>
+
+        <p>
+          Year:
+          <strong th:text="${vehicle.year}"></strong>
+        </p>
+
+        <p>
+          Daily Rate:
+          <strong th:text="${'€' + #numbers.formatDecimal(vehicle.dailyRate, 1, 2)}">
+          </strong>
+        </p>
+
+      </div>
+
+      <form th:action="@{/customer/reservations/save}"
+            method="post">
+
+        <input type="hidden"
+               name="vehicleId"
+               th:value="${vehicle.id}">
+
+        <!-- Collects the requested rental period -->
+
+        <div class="form-grid">
+
+          <div class="form-group">
+
+            <label for="startDate">Start Date</label>
+
+            <input type="date"
+                   id="startDate"
+                   name="startDate"
+                   th:min="${today}"
+                   th:value="${startDate}"
+                   required>
+
+          </div>
+
+          <div class="form-group">
+
+            <label for="endDate">End Date</label>
+
+            <input type="date"
+                   id="endDate"
+                   name="endDate"
+                   th:min="${today}"
+                   th:value="${endDate}"
+                   required>
+
+          </div>
+
+        </div>
+
+        <!-- Displays the estimated rental cost -->
+
+        <div class="price-summary"
+             id="priceSummary"
+             th:data-rate="${vehicle.dailyRate}">
+
+          <h2>Booking Summary</h2>
+
+          <div class="summary-row">
+
+            <span>Daily Rate</span>
+
+            <strong th:text="${'€' + #numbers.formatDecimal(vehicle.dailyRate, 1, 2)}">
+            </strong>
+
+          </div>
+
+          <div class="summary-row">
+
+            <span>Rental Days</span>
+
+            <strong id="rentalDays">0</strong>
+
+          </div>
+
+          <div class="summary-row total">
+
+            <strong>Estimated Total</strong>
+
+            <strong id="totalPrice">€0.00</strong>
+
+          </div>
+
+        </div>
+
+        <p class="booking-note">
+          Your reservation will be reviewed by our team
+          before confirmation.
+        </p>
+
+        <div class="actions">
+
+          <button type="submit"
+                  class="btn primary">
+            Submit Reservation
+          </button>
+
+          <a class="btn secondary"
+             th:href="@{/customer/vehicles}">
+            Cancel
+          </a>
+
+        </div>
+
+      </form>
+
+    </section>
+
+  </main>
+
+</div>
+
+<script>
+
+  const startDate = document.getElementById("startDate");
+  const endDate = document.getElementById("endDate");
+  const rentalDays = document.getElementById("rentalDays");
+  const totalPrice = document.getElementById("totalPrice");
+
+  const dailyRate = Number(
+          document.getElementById("priceSummary").dataset.rate
+  );
+
+  // Calculates the estimated price from the selected dates
+  function calculatePrice() {
+
+    rentalDays.textContent = "0";
+    totalPrice.textContent = "€0.00";
+
+    endDate.setCustomValidity("");
+
+    if (!startDate.value || !endDate.value) {
+      return;
+    }
+
+    const start = new Date(startDate.value);
+    const end = new Date(endDate.value);
+
+    const days = Math.round(
+            (end - start) / (1000 * 60 * 60 * 24)
+    );
+
+    // Prevents invalid rental periods
+    if (days <= 0) {
+
+      endDate.setCustomValidity(
+              "End date must be after the start date"
+      );
+
+      return;
+    }
+
+    rentalDays.textContent = days;
+
+    totalPrice.textContent =
+            "€" + (days * dailyRate).toFixed(2);
+  }
+
+  startDate.addEventListener("change", calculatePrice);
+  endDate.addEventListener("change", calculatePrice);
+
+  calculatePrice();
+
+</script>
+
+</body>
+</html>

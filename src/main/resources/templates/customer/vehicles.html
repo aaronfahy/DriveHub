@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Browse Vehicles | DriveHub</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header class="topbar">
+
+  <a class="brand" th:href="@{/}">DriveHub</a>
+
+  <div class="user-menu">
+
+    <div class="user-info">
+      <strong th:text="${loggedUser}"></strong>
+      <span>Customer</span>
+    </div>
+
+    <form th:action="@{/logout}" method="post">
+      <button type="submit" class="logout-button">
+        Logout
+      </button>
+    </form>
+
+  </div>
+
+</header>
+
+<div class="layout">
+
+  <aside class="sidebar">
+
+    <p class="menu-title">CUSTOMER PORTAL</p>
+
+    <a class="active"
+       th:href="@{/customer/vehicles}">
+      Browse Vehicles
+    </a>
+
+    <a th:href="@{/customer/reservations}">
+      My Reservations
+    </a>
+
+  </aside>
+
+  <main class="content">
+
+    <div class="page-header">
+      <div>
+        <h1>Find your next vehicle</h1>
+        <p>Explore our fleet and choose your ideal rental</p>
+      </div>
+    </div>
+
+    <!-- Displays reservation feedback -->
+
+    <div class="alert success"
+         th:if="${success}"
+         th:text="${success}">
+    </div>
+
+    <div class="alert error"
+         th:if="${error}"
+         th:text="${error}">
+    </div>
+
+    <!-- Filters vehicles by category -->
+
+    <section class="panel filter-panel">
+
+      <form class="filter-form"
+            th:action="@{/customer/vehicles}"
+            method="get">
+
+        <select name="categoryId"
+                aria-label="Vehicle category">
+
+          <option value="">All Categories</option>
+
+          <option th:each="category : ${categories}"
+                  th:value="${category.id}"
+                  th:text="${category.name}"
+                  th:selected="${selectedCategory == category.id}">
+          </option>
+
+        </select>
+
+        <button class="btn primary" type="submit">
+          Filter
+        </button>
+
+        <a class="btn secondary"
+           th:href="@{/customer/vehicles}">
+          Reset
+        </a>
+
+      </form>
+
+    </section>
+
+    <!-- Displays the customer vehicle catalogue -->
+
+    <div class="vehicle-grid">
+
+      <article class="vehicle-card"
+               th:each="vehicle : ${vehicles}">
+
+        <div class="vehicle-card-top">
+
+          <span class="vehicle-category"
+                th:text="${vehicle.category.name}">
+          </span>
+
+          <span class="status"
+                th:classappend="${#strings.toLowerCase(vehicle.status)}"
+                th:text="${vehicle.status == 'RENTED'
+                ? 'CURRENTLY RENTED' : 'AVAILABLE'}">
+          </span>
+
+        </div>
+
+        <h2 th:text="${vehicle.brand + ' ' + vehicle.model}">
+        </h2>
+
+        <div class="vehicle-specs">
+
+          <p>
+            Year:
+            <strong th:text="${vehicle.year}"></strong>
+          </p>
+
+          <p>
+            Mileage:
+            <strong th:text="${vehicle.mileage + ' km'}"></strong>
+          </p>
+
+        </div>
+
+        <div class="vehicle-card-footer">
+
+          <div class="vehicle-price">
+
+            <strong th:text="${'€' + #numbers.formatDecimal(vehicle.dailyRate, 1, 2)}">
+            </strong>
+
+            <span>/ day</span>
+
+          </div>
+
+          <!-- Opens the reservation form for the selected vehicle -->
+
+          <a class="btn primary"
+             th:href="@{/customer/reservations/new/{id}(id=${vehicle.id})}">
+            Book Now
+          </a>
+
+        </div>
+
+      </article>
+
+    </div>
+
+    <section class="panel"
+             th:if="${#lists.isEmpty(vehicles)}">
+
+      <p class="empty">
+        No vehicles found in this category
+      </p>
+
+    </section>
+
+  </main>
+
+</div>
+
+</body>
+</html>

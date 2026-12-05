@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Reservations | DriveHub</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header class="topbar">
+
+  <a class="brand" th:href="@{/}">DriveHub</a>
+
+  <div class="user-menu">
+
+    <div class="user-info">
+      <strong th:text="${loggedUser}"></strong>
+      <span>Customer</span>
+    </div>
+
+    <form th:action="@{/logout}" method="post">
+      <button type="submit" class="logout-button">
+        Logout
+      </button>
+    </form>
+
+  </div>
+
+</header>
+
+<div class="layout">
+
+  <aside class="sidebar">
+
+    <p class="menu-title">CUSTOMER PORTAL</p>
+
+    <a th:href="@{/customer/vehicles}">
+      Browse Vehicles
+    </a>
+
+    <a class="active"
+       th:href="@{/customer/reservations}">
+      My Reservations
+    </a>
+
+  </aside>
+
+  <main class="content">
+
+    <div class="page-header">
+
+      <div>
+        <h1>My Reservations</h1>
+        <p>Track and manage your vehicle bookings</p>
+      </div>
+
+      <a class="btn primary"
+         th:href="@{/customer/vehicles}">
+        New Reservation
+      </a>
+
+    </div>
+
+    <!-- Displays feedback after reservation actions -->
+
+    <div class="alert success"
+         th:if="${success}"
+         th:text="${success}">
+    </div>
+
+    <div class="alert error"
+         th:if="${error}"
+         th:text="${error}">
+    </div>
+
+    <!-- Displays reservations belonging to the current customer -->
+
+    <div class="reservation-grid">
+
+      <article class="vehicle-card"
+               th:each="rental : ${rentals}">
+
+        <div class="vehicle-card-top">
+
+          <span class="vehicle-category"
+                th:text="${'Reservation #' + rental.id}">
+          </span>
+
+          <span class="status"
+                th:classappend="${#strings.toLowerCase(rental.status)}"
+                th:text="${rental.status}">
+          </span>
+
+        </div>
+
+        <h2 th:text="${rental.vehicle.brand + ' ' + rental.vehicle.model}">
+        </h2>
+
+        <div class="vehicle-specs">
+
+          <p>
+            Category:
+            <strong th:text="${rental.vehicle.category.name}">
+            </strong>
+          </p>
+
+          <p>
+            Start Date:
+            <strong th:text="${#temporals.format(rental.startDate, 'dd MMM yyyy')}">
+            </strong>
+          </p>
+
+          <p>
+            End Date:
+            <strong th:text="${#temporals.format(rental.endDate, 'dd MMM yyyy')}">
+            </strong>
+          </p>
+
+          <p>
+            Booked On:
+            <strong th:text="${#temporals.format(rental.createdAt, 'dd MMM yyyy')}">
+            </strong>
+          </p>
+
+        </div>
+
+        <div class="reservation-message"
+             th:if="${rental.status == 'PENDING'}">
+          Your reservation is awaiting confirmation.
+        </div>
+
+        <div class="reservation-message"
+             th:if="${rental.status == 'CONFIRMED'}">
+          Your reservation has been confirmed.
+        </div>
+
+        <div class="reservation-message"
+             th:if="${rental.status == 'ACTIVE'}">
+          Your rental is currently in progress.
+        </div>
+
+        <div class="reservation-message"
+             th:if="${rental.status == 'COMPLETED'}">
+          Thank you for choosing DriveHub.
+        </div>
+
+        <div class="vehicle-card-footer">
+
+          <div class="vehicle-price">
+
+            <strong th:text="${'€' + #numbers.formatDecimal(rental.totalPrice, 1, 2)}">
+            </strong>
+
+            <span>Total</span>
+
+          </div>
+
+          <!-- Allows cancellation only for eligible reservations -->
+
+          <form th:if="${rental.status == 'PENDING'
+                       or rental.status == 'CONFIRMED'}"
+                th:action="@{/customer/reservations/cancel/{id}(id=${rental.id})}"
+                method="post"
+                onsubmit="return confirm('Are you sure you want to cancel this reservation?');">
+
+            <button type="submit" class="btn danger">
+              Cancel Reservation
+            </button>
+
+          </form>
+
+        </div>
+
+      </article>
+
+    </div>
+
+    <!-- Displays an empty state when no reservations exist -->
+
+    <section class="panel"
+             th:if="${#lists.isEmpty(rentals)}">
+
+      <div class="reservation-empty">
+
+        <h2>No reservations yet</h2>
+
+        <p>
+          Browse our vehicle catalogue to make your first reservation.
+        </p>
+
+        <a class="btn primary"
+           th:href="@{/customer/vehicles}">
+          Browse Vehicles
+        </a>
+
+      </div>
+
+    </section>
+
+  </main>
+
+</div>
+
+</body>
+</html>

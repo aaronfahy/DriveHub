@@ -9,19 +9,50 @@
 <body>
 
 <header class="topbar">
-  <a class="brand" th:href="@{/vehicles}">DriveHub</a>
-  <span>Car Rental Management</span>
+
+  <a class="brand" th:href="@{/}">DriveHub</a>
+
+  <div class="user-menu">
+
+    <div class="user-info">
+      <strong th:text="${loggedUser}"></strong>
+      <span th:if="${isAdmin}">Administrator</span>
+      <span th:if="${isEmployee}">Employee</span>
+    </div>
+
+    <form th:action="@{/logout}" method="post">
+      <button type="submit" class="logout-button">
+        Logout
+      </button>
+    </form>
+
+  </div>
+
 </header>
 
 <div class="layout">
 
   <aside class="sidebar">
+
     <p class="menu-title">MANAGEMENT</p>
-    <a th:href="@{/categories}">Categories</a>
-    <a th:href="@{/vehicles}">Vehicles</a>
+
+    <a th:if="${isAdmin}" th:href="@{/dashboard}">
+      Dashboard
+    </a>
+
+    <a th:if="${isAdmin}"
+       th:href="@{/categories}">Categories</a>
+
+    <a th:if="${isAdmin}"
+       th:href="@{/vehicles}">Vehicles</a>
+
     <a th:href="@{/customers}">Customers</a>
-    <a th:href="@{/employees}">Employees</a>
-    <a class="active" th:href="@{/rentals}">Rentals</a>
+
+    <a th:if="${isAdmin}"
+       th:href="@{/employees}">Employees</a>
+
+    <a th:href="@{/rentals}" class="active">Rentals</a>
+
   </aside>
 
   <main class="content">
@@ -80,10 +111,10 @@
             <td th:text="${'€' + #numbers.formatDecimal(rental.totalPrice, 1, 2)}"></td>
 
             <td>
-                            <span class="status"
-                                  th:classappend="${#strings.toLowerCase(rental.status)}"
-                                  th:text="${rental.status}">
-                            </span>
+              <span class="status"
+                    th:classappend="${#strings.toLowerCase(rental.status)}"
+                    th:text="${rental.status}">
+              </span>
             </td>
 
             <td>
@@ -133,18 +164,36 @@
                     th:if="${rental.status == 'CONFIRMED'}"
                     th:action="@{/rentals/pickup/{id}(id=${rental.id})}">
 
-                <select name="employeeId"
-                        aria-label="Responsible employee"
-                        required>
+                <!-- Administrators can select the responsible employee -->
 
-                  <option value="">Select employee</option>
+                <div th:if="${isAdmin}">
 
-                  <option th:each="employee : ${employees}"
-                          th:value="${employee.id}"
-                          th:text="${employee.fullName}">
-                  </option>
+                  <label>Responsible Employee</label>
 
-                </select>
+                  <select name="employeeId"
+                          aria-label="Responsible employee"
+                          required>
+
+                    <option value="">Select employee</option>
+
+                    <option th:each="employee : ${employees}"
+                            th:value="${employee.id}"
+                            th:text="${employee.fullName}">
+                    </option>
+
+                  </select>
+
+                </div>
+
+                <!-- Employees are identified through their authenticated account -->
+
+                <div th:if="${isEmployee}">
+
+                  <label>Responsible Employee</label>
+
+                  <p th:text="${loggedUser}"></p>
+
+                </div>
 
                 <label>Pickup Mileage (km)</label>
 

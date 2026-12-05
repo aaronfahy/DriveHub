@@ -295,4 +295,36 @@ public class RentalService {
         vehicleRepository.save(vehicle);
         rentalRepository.save(rental);
     }
+    // Returns only reservations belonging to the authenticated customer
+    public List<Rental> getCustomerRentals(Long customerId) {
+
+        return rentalRepository
+                .findByCustomerIdOrderByCreatedAtDesc(customerId);
+    }
+
+    // Allows customers to cancel only their own eligible reservations
+    @Transactional
+    public void cancelCustomerRental(Long rentalId, Long customerId) {
+
+        Rental rental = getRentalById(rentalId);
+
+        // Verifies reservation ownership
+        if (!rental.getCustomer().getId().equals(customerId)) {
+
+            throw new IllegalArgumentException(
+                    "Reservation not found");
+        }
+
+        // Restricts cancellation to pending or confirmed reservations
+        if (!"PENDING".equals(rental.getStatus())
+                && !"CONFIRMED".equals(rental.getStatus())) {
+
+            throw new IllegalArgumentException(
+                    "This reservation cannot be cancelled");
+        }
+
+        rental.setStatus("CANCELLED");
+
+        rentalRepository.save(rental);
+    }
 }

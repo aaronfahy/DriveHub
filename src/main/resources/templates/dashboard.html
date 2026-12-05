@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard | DriveHub</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header class="topbar">
+
+  <a class="brand" th:href="@{/}">DriveHub</a>
+
+  <div class="user-menu">
+
+    <div class="user-info">
+      <strong th:text="${loggedUser}"></strong>
+      <span>Administrator</span>
+    </div>
+
+    <form th:action="@{/logout}" method="post">
+      <button type="submit" class="logout-button">
+        Logout
+      </button>
+    </form>
+
+  </div>
+
+</header>
+
+<div class="layout">
+
+  <aside class="sidebar">
+
+    <p class="menu-title">MANAGEMENT</p>
+
+    <a class="active" th:href="@{/dashboard}">Dashboard</a>
+    <a th:href="@{/categories}">Categories</a>
+    <a th:href="@{/vehicles}">Vehicles</a>
+    <a th:href="@{/customers}">Customers</a>
+    <a th:href="@{/employees}">Employees</a>
+    <a th:href="@{/rentals}">Rentals</a>
+
+  </aside>
+
+  <main class="content">
+
+    <div class="page-header">
+
+      <div>
+        <h1>Dashboard Overview</h1>
+        <p>Monitor your rental business performance</p>
+      </div>
+
+      <a class="btn primary" th:href="@{/rentals/new}">
+        + New Reservation
+      </a>
+
+    </div>
+
+    <!-- Displays key business performance indicators -->
+
+    <div class="dashboard-grid">
+
+      <article class="stat-card">
+
+        <p>Total Vehicles</p>
+        <h2 th:text="${totalVehicles}">0</h2>
+
+        <a th:href="@{/vehicles}">Manage fleet</a>
+
+      </article>
+
+      <article class="stat-card">
+
+        <p>Available Vehicles</p>
+        <h2 class="stat-green"
+            th:text="${availableVehicles}">0</h2>
+
+        <span>Current fleet availability</span>
+
+      </article>
+
+      <article class="stat-card">
+
+        <p>Total Customers</p>
+        <h2 th:text="${totalCustomers}">0</h2>
+
+        <a th:href="@{/customers}">Manage customers</a>
+
+      </article>
+
+      <article class="stat-card">
+
+        <p>Active Employees</p>
+        <h2 th:text="${activeEmployees}">0</h2>
+
+        <a th:href="@{/employees}">Manage employees</a>
+
+      </article>
+
+      <article class="stat-card">
+
+        <p>Pending Reservations</p>
+        <h2 class="stat-orange"
+            th:text="${pendingReservations}">0</h2>
+
+        <a th:href="@{/rentals}">Review reservations</a>
+
+      </article>
+
+      <article class="stat-card">
+
+        <p>Active Rentals</p>
+        <h2 class="stat-blue"
+            th:text="${activeRentals}">0</h2>
+
+        <span>Rentals currently in progress</span>
+
+      </article>
+
+      <article class="stat-card">
+
+        <p>Completed Rentals</p>
+        <h2 th:text="${completedRentals}">0</h2>
+
+        <span>Successfully completed bookings</span>
+
+      </article>
+
+      <article class="stat-card revenue-card">
+
+        <p>Completed Rental Revenue</p>
+
+        <h2 th:text="${'€' + #numbers.formatDecimal(totalRevenue, 1, 2)}">
+          €0.00
+        </h2>
+
+        <span>Total value of completed rentals</span>
+
+      </article>
+
+    </div>
+
+    <div class="dashboard-details">
+
+      <!-- Displays the current distribution of fleet statuses -->
+
+      <section class="panel">
+
+        <h2>Fleet Overview</h2>
+
+        <div class="dashboard-progress">
+
+          <div class="progress-label">
+            <span>Available</span>
+            <strong th:text="${availableVehicles}">0</strong>
+          </div>
+
+          <div class="progress-track">
+
+            <div class="progress-fill green"
+                 th:style="|width: ${totalVehicles > 0 ? availableVehicles * 100.0 / totalVehicles : 0}%|">
+            </div>
+
+          </div>
+
+        </div>
+
+        <div class="dashboard-progress">
+
+          <div class="progress-label">
+            <span>Currently Rented</span>
+            <strong th:text="${rentedVehicles}">0</strong>
+          </div>
+
+          <div class="progress-track">
+
+            <div class="progress-fill blue"
+                 th:style="|width: ${totalVehicles > 0 ? rentedVehicles * 100.0 / totalVehicles : 0}%|">
+            </div>
+
+          </div>
+
+        </div>
+
+        <div class="dashboard-progress">
+
+          <div class="progress-label">
+            <span>Under Maintenance</span>
+            <strong th:text="${maintenanceVehicles}">0</strong>
+          </div>
+
+          <div class="progress-track">
+
+            <div class="progress-fill orange"
+                 th:style="|width: ${totalVehicles > 0 ? maintenanceVehicles * 100.0 / totalVehicles : 0}%|">
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- Summarises the reservation workflow -->
+
+      <section class="panel">
+
+        <h2>Reservation Overview</h2>
+
+        <div class="overview-row">
+
+          <span class="status pending">PENDING</span>
+          <strong th:text="${pendingReservations}">0</strong>
+
+        </div>
+
+        <div class="overview-row">
+
+          <span class="status confirmed">CONFIRMED</span>
+          <strong th:text="${confirmedReservations}">0</strong>
+
+        </div>
+
+        <div class="overview-row">
+
+          <span class="status active">ACTIVE</span>
+          <strong th:text="${activeRentals}">0</strong>
+
+        </div>
+
+        <div class="overview-row">
+
+          <span class="status completed">COMPLETED</span>
+          <strong th:text="${completedRentals}">0</strong>
+
+        </div>
+
+      </section>
+
+    </div>
+
+    <!-- Provides shortcuts to common administrative tasks -->
+
+    <section class="panel quick-actions">
+
+      <h2>Quick Actions</h2>
+
+      <div class="actions">
+
+        <a class="btn primary" th:href="@{/vehicles/new}">
+          + Add Vehicle
+        </a>
+
+        <a class="btn secondary" th:href="@{/customers/new}">
+          + Add Customer
+        </a>
+
+        <a class="btn secondary" th:href="@{/employees/new}">
+          + Add Employee
+        </a>
+
+        <a class="btn secondary" th:href="@{/rentals/new}">
+          + New Reservation
+        </a>
+
+      </div>
+
+    </section>
+
+  </main>
+
+</div>
+
+</body>
+</html>

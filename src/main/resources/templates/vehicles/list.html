@@ -9,14 +9,34 @@
 <body>
 
 <header class="topbar">
-  <a class="brand" th:href="@{/vehicles}">DriveHub</a>
-  <span>Car Rental Management</span>
+
+  <a class="brand" th:href="@{/}">DriveHub</a>
+
+  <div class="user-menu">
+
+    <div class="user-info">
+      <strong th:text="${loggedUser}"></strong>
+      <span th:if="${isAdmin}">Administrator</span>
+      <span th:if="${isEmployee}">Employee</span>
+    </div>
+
+    <form th:action="@{/logout}" method="post">
+      <button type="submit" class="logout-button">
+        Logout
+      </button>
+    </form>
+
+  </div>
+
 </header>
 
 <div class="layout">
 
   <aside class="sidebar">
     <p class="menu-title">MANAGEMENT</p>
+    <a th:if="${isAdmin}" th:href="@{/dashboard}">
+      Dashboard
+    </a>
     <a th:href="@{/categories}">Categories</a>
     <a class="active" th:href="@{/vehicles}">Vehicles</a>
     <a th:href="@{/customers}">Customers</a>

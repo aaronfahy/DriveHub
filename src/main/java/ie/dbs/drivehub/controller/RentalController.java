@@ -1,9 +1,12 @@
 package ie.dbs.drivehub.controller;
 
+import ie.dbs.drivehub.model.User;
+import ie.dbs.drivehub.repository.UserRepository;
 import ie.dbs.drivehub.service.CustomerService;
 import ie.dbs.drivehub.service.EmployeeService;
 import ie.dbs.drivehub.service.RentalService;
 import ie.dbs.drivehub.service.VehicleService;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -19,16 +22,19 @@ public class RentalController {
     private final CustomerService customerService;
     private final VehicleService vehicleService;
     private final EmployeeService employeeService;
+    private final UserRepository userRepository;
 
     public RentalController(RentalService rentalService,
                             CustomerService customerService,
                             VehicleService vehicleService,
-                            EmployeeService employeeService) {
+                            EmployeeService employeeService,
+                            UserRepository userRepository) {
 
         this.rentalService = rentalService;
         this.customerService = customerService;
         this.vehicleService = vehicleService;
         this.employeeService = employeeService;
+        this.userRepository = userRepository;
     }
 
     // Displays the complete rental history
@@ -162,11 +168,48 @@ public class RentalController {
     @PostMapping("/pickup/{id}")
     public String pickupRental(
             @PathVariable Long id,
-            @RequestParam Long employeeId,
+            @RequestParam(required = false) Long employeeId,
             @RequestParam Integer pickupMileage,
+            Authentication authentication,
             RedirectAttributes redirectAttributes) {
 
         try {
+
+            User user = userRepository
+                    .findByEmailIgnoreCase(authentication.getName())
+                    .orElseThrow(() ->
+                            new IllegalArgumentException("User not found"));
+
+            if (!user.isEnabled()) {
+                throw new IllegalArgumentException("Account is disabled");
+            }
+
+            // Employees can only register collections under their own identity
+            if ("EMPLOYEE".equals(user.getRole())) {
+
+                if (user.getEmployee() == null
+                        || !user.getEmployee().isActive()) {
+
+                    throw new IllegalArgumentException(
+                            "Employee account is inactive");
+                }
+
+                employeeId = user.getEmployee().getId();
+
+            } else if ("ADMIN".equals(user.getRole())) {
+
+                // Administrators must select the responsible employee
+                if (employeeId == null) {
+
+                    throw new IllegalArgumentException(
+                            "Please select an employee");
+                }
+
+            } else {
+
+                throw new IllegalArgumentException(
+                        "You are not authorised to collect vehicles");
+            }
 
             rentalService.pickupRental(
                     id,
@@ -191,9 +234,28 @@ public class RentalController {
     public String returnRental(
             @PathVariable Long id,
             @RequestParam Integer returnMileage,
+            Authentication authentication,
             RedirectAttributes redirectAttributes) {
 
         try {
+
+            User user = userRepository
+                    .findByEmailIgnoreCase(authentication.getName())
+                    .orElseThrow(() ->
+                            new IllegalArgumentException("User not found"));
+
+            if (!user.isEnabled()) {
+                throw new IllegalArgumentException("Account is disabled");
+            }
+
+            // Prevents inactive employees from processing returns
+            if ("EMPLOYEE".equals(user.getRole())
+                    && (user.getEmployee() == null
+                    || !user.getEmployee().isActive())) {
+
+                throw new IllegalArgumentException(
+                        "Employee account is inactive");
+            }
 
             rentalService.returnRental(id, returnMileage);
 

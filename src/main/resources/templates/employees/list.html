@@ -9,47 +9,77 @@
 <body>
 
 <header class="topbar">
-  <a class="brand" th:href="@{/vehicles}">DriveHub</a>
-  <span>Car Rental Management</span>
+
+  <a class="brand" th:href="@{/}">DriveHub</a>
+
+  <div class="user-menu">
+
+    <div class="user-info">
+      <strong th:text="${loggedUser}"></strong>
+      <span>Administrator</span>
+    </div>
+
+    <form th:action="@{/logout}" method="post">
+      <button type="submit" class="logout-button">
+        Logout
+      </button>
+    </form>
+
+  </div>
+
 </header>
 
 <div class="layout">
 
   <aside class="sidebar">
+
     <p class="menu-title">MANAGEMENT</p>
+
+    <a th:if="${isAdmin}" th:href="@{/dashboard}">
+      Dashboard
+    </a>
+
     <a th:href="@{/categories}">Categories</a>
     <a th:href="@{/vehicles}">Vehicles</a>
     <a th:href="@{/customers}">Customers</a>
-    <a class="active" th:href="@{/employees}">Employees</a>
+    <a th:href="@{/employees}" class="active">Employees</a>
     <a th:href="@{/rentals}">Rentals</a>
+
   </aside>
 
   <main class="content">
 
     <div class="page-header">
+
       <div>
         <h1>Employees</h1>
         <p>Manage your rental team</p>
       </div>
 
-      <a class="btn primary" th:href="@{/employees/new}">
+      <a th:href="@{/employees/new}" class="btn primary">
         + Add Employee
       </a>
+
     </div>
 
-    <div class="alert success" th:if="${success}"
-         th:text="${success}"></div>
+    <div class="alert success"
+         th:if="${success}"
+         th:text="${success}">
+    </div>
 
-    <div class="alert error" th:if="${error}"
-         th:text="${error}"></div>
+    <div class="alert error"
+         th:if="${error}"
+         th:text="${error}">
+    </div>
 
-    <section class="panel">
+    <div class="panel">
 
       <h2>Registered Employees</h2>
 
       <div class="table-wrapper">
 
         <table>
+
           <thead>
           <tr>
             <th>Full Name</th>
@@ -73,43 +103,56 @@
             <td th:text="${employee.hireDate}"></td>
 
             <td>
-                            <span class="status"
-                                  th:classappend="${employee.active ? 'active' : 'inactive'}"
-                                  th:text="${employee.active ? 'ACTIVE' : 'INACTIVE'}">
+                            <span th:if="${employee.active}"
+                                  class="status active">
+                                ACTIVE
+                            </span>
+
+              <span th:unless="${employee.active}"
+                    class="status inactive">
+                                INACTIVE
                             </span>
             </td>
 
             <td>
+
               <div class="actions">
 
-                <a class="btn secondary"
-                   th:href="@{/employees/edit/{id}(id=${employee.id})}">
+                <a th:href="@{/employees/edit/{id}(id=${employee.id})}"
+                   class="btn secondary">
                   Edit
                 </a>
 
-                <!-- Displays the action matching the employment status -->
-                <form method="post"
-                      th:if="${employee.active}"
-                      th:action="@{/employees/deactivate/{id}(id=${employee.id})}"
-                      onsubmit="return confirm('Deactivate this employee?')">
+                <a th:if="${employee.active}"
+                   th:href="@{/admin/employee-accounts/new/{id}(id=${employee.id})}"
+                   class="btn primary">
+                  Create Account
+                </a>
 
-                  <button class="btn danger" type="submit">
+                <form th:if="${employee.active}"
+                      th:action="@{/employees/deactivate/{id}(id=${employee.id})}"
+                      method="post">
+
+                  <button type="submit"
+                          class="btn danger">
                     Deactivate
                   </button>
 
                 </form>
 
-                <form method="post"
-                      th:unless="${employee.active}"
-                      th:action="@{/employees/activate/{id}(id=${employee.id})}">
+                <form th:unless="${employee.active}"
+                      th:action="@{/employees/activate/{id}(id=${employee.id})}"
+                      method="post">
 
-                  <button class="btn primary" type="submit">
+                  <button type="submit"
+                          class="btn primary">
                     Activate
                   </button>
 
                 </form>
 
               </div>
+
             </td>
 
           </tr>
@@ -121,13 +164,15 @@
           </tr>
 
           </tbody>
+
         </table>
 
       </div>
 
-    </section>
+    </div>
 
   </main>
+
 </div>
 
 </body>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Employee Account | DriveHub</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header class="topbar">
+
+  <a class="brand" th:href="@{/}">DriveHub</a>
+
+  <div class="user-menu">
+
+    <div class="user-info">
+      <strong th:text="${loggedUser}"></strong>
+      <span>Administrator</span>
+    </div>
+
+    <form th:action="@{/logout}" method="post">
+      <button type="submit" class="logout-button">
+        Logout
+      </button>
+    </form>
+
+  </div>
+
+</header>
+
+<div class="layout">
+
+  <aside class="sidebar">
+
+    <p class="menu-title">MANAGEMENT</p>
+
+    <a th:if="${isAdmin}" th:href="@{/dashboard}">
+      Dashboard
+    </a>
+
+    <a th:href="@{/categories}">Categories</a>
+    <a th:href="@{/vehicles}">Vehicles</a>
+    <a th:href="@{/customers}">Customers</a>
+    <a th:href="@{/employees}" class="active">Employees</a>
+    <a th:href="@{/rentals}">Rentals</a>
+
+  </aside>
+
+  <main class="content">
+
+    <div class="page-header">
+      <div>
+        <h1>Create Employee Account</h1>
+        <p>Provide system access to an employee</p>
+      </div>
+    </div>
+
+    <div class="panel form-panel">
+
+      <h2>Account Details</h2>
+
+      <form th:action="@{/admin/employee-accounts/save}"
+            method="post">
+
+        <input type="hidden"
+               name="employeeId"
+               th:value="${employee.id}">
+
+        <div class="form-group">
+          <label>Employee Name</label>
+          <input type="text"
+                 th:value="${employee.fullName}"
+                 readonly>
+        </div>
+
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email"
+                 th:value="${employee.email}"
+                 readonly>
+        </div>
+
+        <div class="form-group">
+          <label>Account Role</label>
+          <input type="text"
+                 value="EMPLOYEE"
+                 readonly>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password"
+                 id="password"
+                 name="password"
+                 minlength="8"
+                 maxlength="72"
+                 autocomplete="new-password"
+                 placeholder="Enter initial password"
+                 required>
+        </div>
+
+        <div class="actions">
+
+          <button type="submit" class="btn primary">
+            Create Account
+          </button>
+
+          <a th:href="@{/employees}" class="btn secondary">
+            Cancel
+          </a>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  </main>
+
+</div>
+
+</body>
+</html>
